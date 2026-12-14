@@ -1,0 +1,31 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Auth::routes();
+
+Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('pages', \App\Http\Controllers\Admin\PageController::class)->except(['show', 'destroy']);
+});
+
+Route::get('/pages/{slug}', [\App\Http\Controllers\PublicPageController::class, 'show'])->name('pages.show');
+
+Route::get('/sitemap.xml', function () {
+    $urls = collect([url('/')])->merge(
+        \App\Models\Page::where('status', 'published')->get()->map(fn ($p) => route('pages.show', $p->slug))
+    );
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    foreach ($urls as $u) {
+        $xml .= '<url><loc>' . e($u) . '</loc></url>';
+    }
+    $xml .= '</urlset>';
+
+    return response($xml, 200)->header('Content-Type', 'application/xml');
+});
