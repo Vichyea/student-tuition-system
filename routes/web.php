@@ -1,5 +1,6 @@
 <?php
 
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -43,4 +44,21 @@ Route::middleware(['auth', \App\Http\Middleware\AdminOnly::class])->prefix('admi
 
 Route::middleware('auth')->prefix('student')->name('student.')->group(function () {
     Route::get('/', [\App\Http\Controllers\Student\DashboardController::class, 'index'])->name('dashboard');
+});
+
+Route::get('/switch-account', function (\Illuminate\Http\Request $request) {
+    auth()->logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->route('login');
+})->name('switch-account');
+
+// Role-aware login and home redirect. Keep these at the END of this file:
+// when two routes share the same method and URL, Laravel uses the last one.
+Route::post('/login', [\App\Http\Controllers\Auth\PortalLoginController::class, 'login'])->middleware('guest');
+Route::get('/home', fn () => redirect()->route('dashboard'))->middleware('auth')->name('home');
+
+Route::middleware(['auth', \App\Http\Middleware\AdminOnly::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('students', \App\Http\Controllers\Admin\StudentController::class)->except(['show', 'destroy']);
 });
