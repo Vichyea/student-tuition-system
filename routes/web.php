@@ -6,7 +6,8 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Auth::routes();
+Route::post('/login', [\App\Http\Controllers\Auth\PortalLoginController::class, 'login'])->middleware('guest');
+Auth::routes(['register' => false, 'reset' => false, 'verify' => false]);
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
