@@ -30,3 +30,17 @@ Route::get('/sitemap.xml', function () {
 
     return response($xml, 200)->header('Content-Type', 'application/xml');
 });
+
+Route::middleware('auth')->get('/dashboard', function () {
+    return auth()->user()->role === 'admin'
+        ? redirect()->route('admin.dashboard')
+        : redirect()->route('student.dashboard');
+})->name('dashboard');
+
+Route::middleware(['auth', \App\Http\Middleware\AdminOnly::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+});
+
+Route::middleware('auth')->prefix('student')->name('student.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Student\DashboardController::class, 'index'])->name('dashboard');
+});

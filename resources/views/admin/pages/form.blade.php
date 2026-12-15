@@ -1,4 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.portal')
+@section('page_title', 'Dynamic Pages')
+@section('subtitle', 'Create public pages and preview how they appear on Google.')
 
 @section('content')
 <div class="container">

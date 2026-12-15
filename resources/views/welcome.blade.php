@@ -7,7 +7,10 @@
 <div class="container py-5 text-center">
     <h1 class="mb-3">Student Semester &amp; Tuition Fee System</h1>
     <p class="lead">Check results, tuition fees and next-semester registration in one place.</p>
-    <a href="{{ route('login') }}" class="btn btn-primary">Login</a>
-    <a href="{{ route('register') }}" class="btn btn-outline-primary">Register</a>
+    @auth
+        <a href="{{ route('dashboard') }}" class="btn btn-dark">Go to dashboard</a>
+    @else
+        <a href="{{ route('login') }}" class="btn btn-dark">Login</a>
+    @endauth
 </div>
 @endsection
