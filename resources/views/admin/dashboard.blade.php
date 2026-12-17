@@ -13,7 +13,7 @@
     <div class="summary-grid block">
         <x-summary-card tone="lavender" icon="mortarboard" label="Enrolled students"
             :value="number_format($students->count())"
-            :detail="'Across ' . $programCount . ($programCount === 1 ? ' program' : ' programs')" />
+            :detail="'Across ' . $facultyCount . ($facultyCount === 1 ? ' faculty' : ' faculties')" />
 
         <x-summary-card tone="sand" icon="wallet2" label="Tuition collected"
             :value="'$' . number_format($collected, 2)"
@@ -37,7 +37,7 @@
             <thead>
                 <tr>
                     <th>Student</th>
-                    <th>Program</th>
+                    <th>Faculty / Department</th>
                     <th>GPA</th>
                     <th>Outstanding</th>
                     <th style="width: 160px;">Status</th>
@@ -50,7 +50,10 @@
                         <div class="cell-name">{{ $student->user->name }}</div>
                         <div class="cell-sub">{{ $student->student_code }}</div>
                     </td>
-                    <td>{{ $student->program }}</td>
+                    <td>
+                        <div>{{ $student->department?->name ?? '—' }}</div>
+                        <div class="cell-sub">{{ $student->faculty?->name ?? '—' }}</div>
+                    </td>
                     <td>{{ $student->eligibility['gpa'] === null ? '—' : number_format($student->eligibility['gpa'], 2) }}</td>
                     <td>${{ number_format($student->eligibility['outstanding'], 2) }}</td>
                     <td><x-status-badge :status="$student->eligibility['status']" /></td>

@@ -62,3 +62,14 @@ Route::get('/home', fn () => redirect()->route('dashboard'))->middleware('auth')
 Route::middleware(['auth', \App\Http\Middleware\AdminOnly::class])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('students', \App\Http\Controllers\Admin\StudentController::class)->except(['show', 'destroy']);
 });
+
+Route::middleware(['auth', \App\Http\Middleware\AdminOnly::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('results', [\App\Http\Controllers\Admin\ResultController::class, 'index'])->name('results.index');
+    Route::post('results', [\App\Http\Controllers\Admin\ResultController::class, 'store'])->name('results.store');
+
+    Route::get('fees', [\App\Http\Controllers\Admin\FeeController::class, 'index'])->name('fees.index');
+    Route::post('fees', [\App\Http\Controllers\Admin\FeeController::class, 'update'])->name('fees.update');
+    Route::post('fees/bulk', [\App\Http\Controllers\Admin\FeeController::class, 'bulk'])->name('fees.bulk');
+
+    Route::get('eligibility', [\App\Http\Controllers\Admin\EligibilityController::class, 'index'])->name('eligibility.index');
+});

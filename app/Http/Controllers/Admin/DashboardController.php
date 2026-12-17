@@ -15,7 +15,7 @@ class DashboardController extends Controller
         $current = Semester::current();
         $next = $current?->next();
 
-        $students = Student::with('user')->orderBy('student_code')->get()
+        $students = Student::with(['user', 'faculty', 'department'])->orderBy('student_code')->get()
             ->map(function ($student) use ($eligibility) {
                 $student->eligibility = $eligibility->evaluate($student);
 
@@ -30,7 +30,7 @@ class DashboardController extends Controller
             'current' => $current,
             'next' => $next,
             'students' => $students,
-            'programCount' => $students->pluck('program')->unique()->count(),
+            'facultyCount' => $students->pluck('faculty_id')->filter()->unique()->count(),
             'collected' => $collected,
             'eligibleCount' => $students->filter(fn ($s) => $s->eligibility['status'] === 'eligible')->count(),
             'paymentRequiredCount' => $students->filter(fn ($s) => $s->eligibility['status'] === 'payment_required')->count(),

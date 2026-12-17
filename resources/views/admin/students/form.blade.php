@@ -7,6 +7,14 @@
     : 'Create the student record and the login account in one step.')
 
 @section('content')
+@php
+    $departmentMap = $faculties->mapWithKeys(fn ($f) => [
+        $f->id => $f->departments->map(fn ($d) => ['id' => $d->id, 'name' => $d->name])->values(),
+    ]);
+    $selectedFaculty = old('faculty_id', $student->faculty_id);
+    $selectedDepartment = old('department_id', $student->department_id);
+@endphp
+
     <form method="POST"
           action="{{ $student->exists ? route('admin.students.update', $student) : route('admin.students.store') }}"
           class="form-card" novalidate>
@@ -30,23 +38,55 @@
             </div>
 
             <div class="form-field">
+                <label for="faculty_id">Faculty / Institute</label>
+                <select id="faculty_id" name="faculty_id" class="form-input @error('faculty_id') is-invalid @enderror">
+                    <option value="">Select faculty</option>
+                    @foreach ($faculties as $faculty)
+                        <option value="{{ $faculty->id }}" @selected((string) $selectedFaculty === (string) $faculty->id)>{{ $faculty->name }}</option>
+                    @endforeach
+                </select>
+                @error('faculty_id') <div class="field-error-sm">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="form-field">
+                <label for="department_id">Department</label>
+                <select id="department_id" name="department_id" class="form-input @error('department_id') is-invalid @enderror"></select>
+                @error('department_id') <div class="field-error-sm">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="form-field">
+                <label for="year">Year of study</label>
+                <select id="year" name="year" class="form-input @error('year') is-invalid @enderror">
+                    @foreach (config('school.years') as $y)
+                        <option value="{{ $y }}" @selected((string) old('year', $student->year ?? 1) === (string) $y)>Year {{ $y }}</option>
+                    @endforeach
+                </select>
+                @error('year') <div class="field-error-sm">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="form-field">
+                <label for="shift">Shift</label>
+                <select id="shift" name="shift" class="form-input @error('shift') is-invalid @enderror">
+                    @foreach (config('school.shifts') as $code => $label)
+                        <option value="{{ $code }}" @selected(old('shift', $student->shift ?? 'M') === $code)>{{ $code }} · {{ $label }}</option>
+                    @endforeach
+                </select>
+                @error('shift') <div class="field-error-sm">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="form-field">
+                <label for="class_name">Class</label>
+                <input id="class_name" name="class_name" type="text" placeholder="CS-Y3-M"
+                       class="form-input @error('class_name') is-invalid @enderror"
+                       value="{{ old('class_name', $student->class_name) }}" required>
+                @error('class_name') <div class="field-error-sm">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="form-field">
                 <label for="email">Email (used to log in)</label>
                 <input id="email" name="email" type="email" class="form-input @error('email') is-invalid @enderror"
                        value="{{ old('email', $student->user?->email) }}" required>
                 @error('email') <div class="field-error-sm">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-field">
-                <label for="program">Program</label>
-                <input id="program" name="program" type="text" list="program-list"
-                       class="form-input @error('program') is-invalid @enderror"
-                       value="{{ old('program', $student->program) }}" required>
-                <datalist id="program-list">
-                    @foreach ($programs as $program)
-                        <option value="{{ $program }}">
-                    @endforeach
-                </datalist>
-                @error('program') <div class="field-error-sm">{{ $message }}</div> @enderror
             </div>
 
             <div class="form-field form-span-2">
@@ -72,6 +112,37 @@
 
     <script>
     (function () {
+        // Faculty -> Department: the department list only shows departments of the chosen faculty.
+        var map = @json($departmentMap);
+        var selectedDepartment = @json($selectedDepartment);
+        var facultySelect = document.getElementById('faculty_id');
+        var departmentSelect = document.getElementById('department_id');
+
+        function fillDepartments() {
+            var list = map[facultySelect.value] || [];
+            departmentSelect.innerHTML = '';
+
+            var placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = list.length ? 'Select department' : 'Select a faculty first';
+            departmentSelect.appendChild(placeholder);
+
+            list.forEach(function (d) {
+                var option = document.createElement('option');
+                option.value = d.id;
+                option.textContent = d.name;
+                if (String(d.id) === String(selectedDepartment)) { option.selected = true; }
+                departmentSelect.appendChild(option);
+            });
+        }
+
+        facultySelect.addEventListener('change', function () {
+            selectedDepartment = null;
+            fillDepartments();
+        });
+        fillDepartments();
+
+        // Password generator
         var button = document.getElementById('generatePassword');
         var field = document.getElementById('password');
 
