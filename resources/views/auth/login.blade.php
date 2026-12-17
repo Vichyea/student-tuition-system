@@ -28,7 +28,7 @@
         <h1 class="login-heading">Student Semester &amp; Tuition Fee Management System</h1>
         <p class="login-tagline">Manage your academic journey<br>with ease and efficiency.</p>
 
-        <!-- <img src="{{ asset('images/building.jpg') }}" alt="" class="login-building"> -->
+        <img src="{{ asset('images/building.png') }}" alt="" class="login-building">
     </div>
 
     <div class="login-right">
