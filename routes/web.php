@@ -73,3 +73,15 @@ Route::middleware(['auth', \App\Http\Middleware\AdminOnly::class])->prefix('admi
 
     Route::get('eligibility', [\App\Http\Controllers\Admin\EligibilityController::class, 'index'])->name('eligibility.index');
 });
+
+Route::middleware(['auth', \App\Http\Middleware\AdminOnly::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('students/import', [\App\Http\Controllers\Admin\StudentImportController::class, 'create'])->name('students.import');
+    Route::get('students/import/template', [\App\Http\Controllers\Admin\StudentImportController::class, 'template'])->name('students.import.template');
+    Route::post('students/import', [\App\Http\Controllers\Admin\StudentImportController::class, 'store'])->name('students.import.store');
+});
+
+Route::middleware('auth')->prefix('student')->name('student.')->group(function () {
+    Route::get('results', [\App\Http\Controllers\Student\ResultController::class, 'index'])->name('results');
+    Route::get('fees', [\App\Http\Controllers\Student\FeeController::class, 'index'])->name('fees');
+    Route::get('registration', [\App\Http\Controllers\Student\RegistrationController::class, 'index'])->name('registration');
+});

@@ -39,6 +39,9 @@
                 @endforeach
             </select>
 
+            <a href="{{ route('admin.students.import') }}" class="btn-light-pill">
+                <i class="bi bi-upload"></i> Import CSV
+            </a>
             <a href="{{ route('admin.students.create') }}" class="btn-dark-pill">
                 <i class="bi bi-plus-lg"></i> Add student
             </a>

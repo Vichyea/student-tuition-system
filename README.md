@@ -1,58 +1,70 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Student Semester & Tuition Fee System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel project: results, tuition fees, eligibility, and next-semester registration, with a dynamic-pages feature that has an SEO preview.
 
-## About Laravel
+## What you need first
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3 or newer (with the pdo_mysql, mbstring, openssl, fileinfo and zip extensions enabled)
+- Composer
+- Node.js 20 or newer (comes with npm)
+- MySQL 8 (or XAMPP's MySQL/MariaDB)
+- Git
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Setup (once)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Run these in Git Bash, inside the folder where you want the project:
 
-## Learning Laravel
+    git clone https://github.com/Vichyea/student-tuition-system.git
+    cd student-tuition-system
+    composer install
+    cp .env.example .env
+    php artisan key:generate
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Create the database (type your MySQL password when asked):
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+    mysql -u root -p -e "CREATE DATABASE student_tuition_system CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Open the `.env` file and set `DB_PASSWORD` to YOUR MySQL password (XAMPP's default is empty). Use double quotes if it contains # or spaces. If MySQL does not run on port 3306 on your computer, change `DB_PORT` too.
 
-## Agentic Development
+Then build the tables, demo data and styles:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+    php artisan migrate --seed
+    npm install
+    npm run build
+    php artisan serve
 
-```bash
-composer require laravel/boost --dev
+Open http://127.0.0.1:8000 in your browser.
 
-php artisan boost:install
-```
+## Demo accounts (local use only)
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@school.test | admin12345 |
+| Student (eligible) | dara@school.test | student12345 |
+| Student (payment required) | sopheak@school.test | student12345 |
+| Student (not eligible) | srey@school.test | student12345 |
+| Student (result pending) | rithy@school.test | student12345 |
 
-## Contributing
+## Every day
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Get the latest code before you start:
 
-## Code of Conduct
+    git pull
+    composer install
+    npm install
+    php artisan migrate
+    npm run build
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Save your work:
 
-## Security Vulnerabilities
+    git add .
+    git commit -m "Short message about what you changed"
+    git push
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Common problems
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- "Vite manifest not found": run `npm run build`.
+- "Access denied for user root": the password in `.env` does not match your MySQL password.
+- "could not find driver": enable `pdo_mysql` in your php.ini.
+- Page looks unstyled: run `npm run build` again.
+- Never commit the `.env` file. It holds your own password.
