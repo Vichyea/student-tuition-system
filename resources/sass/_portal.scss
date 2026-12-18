@@ -202,3 +202,15 @@ details.form-card[open] summary { margin-bottom: 12px; }
 .btn-dark-pill[disabled] { opacity: .5; cursor: not-allowed; }
 .import-help code { font-size: 12px; background: #f6f5f7; padding: 1px 6px; border-radius: 6px; }
 .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+
+/* ---------- Filters and shift description ---------- */
+.section-heading { flex-wrap: wrap; }
+.toolbar { flex-wrap: wrap; justify-content: flex-end; }
+.shift-summary { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.shift-chip { display: flex; flex-direction: column; gap: 2px; min-width: 190px; padding: 10px 14px; border-radius: 12px; font-size: 12px; line-height: 17px; color: #46434c; }
+.shift-chip strong { font-size: 13px; font-weight: 600; color: var(--ink); }
+.shift-chip--M { background: #fbeed1; }
+.shift-chip--A { background: #d8f5e8; }
+.shift-chip--N { background: #dfe0fb; }
+
+.flash--error .action-link { margin-left: 10px; text-decoration: underline; }

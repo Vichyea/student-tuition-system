@@ -5,6 +5,7 @@
 @section('subtitle', 'Set the tuition fee for a semester, for a whole group or for one student.')
 
 @section('content')
+    @include('partials.filter-error')
     @if (session('success'))
         <div class="flash flash--success">{{ session('success') }}</div>
     @endif
@@ -38,7 +39,7 @@
 
             <div>
                 <strong>Set the same fee for the {{ $students->count() }} {{ $students->count() === 1 ? 'student' : 'students' }} shown</strong>
-                <div class="field-hint">Use the filters above to choose who gets it, for example one faculty or one shift.</div>
+                <div class="field-hint">Use the filters above to choose who gets it, for example one department or one class.</div>
             </div>
             <div class="input-with-button">
                 <input type="number" name="amount" step="0.01" min="0" placeholder="e.g. 500" required
@@ -46,6 +47,8 @@
                 <button type="submit" class="btn-dark-pill">Apply fee</button>
             </div>
         </form>
+
+        @include('partials.shift-summary')
 
         <form method="POST" action="{{ route('admin.fees.update') }}">
             @csrf
@@ -56,11 +59,10 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Student</th>
-                            <th>Faculty / Department</th>
+                            @include('partials.student-heads')
                             <th style="width: 150px;">Fee due ($)</th>
-                            <th style="width: 110px;">Paid</th>
-                            <th style="width: 110px;">Balance</th>
+                            <th style="width: 100px;">Paid</th>
+                            <th style="width: 100px;">Balance</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -70,14 +72,7 @@
                             $value = old('due.' . $student->id, $fee ? number_format((float) $fee->amount_due, 2, '.', '') : '');
                         @endphp
                         <tr>
-                            <td>
-                                <div class="cell-name">{{ $student->user->name }}</div>
-                                <div class="cell-sub">{{ $student->student_code }}</div>
-                            </td>
-                            <td>
-                                <div>{{ $student->department?->name ?? '—' }}</div>
-                                <div class="cell-sub">{{ $student->faculty?->name ?? '—' }}</div>
-                            </td>
+                            @include('partials.student-cells', ['student' => $student])
                             <td>
                                 <input type="number" step="0.01" min="0" name="due[{{ $student->id }}]" value="{{ $value }}"
                                        class="form-input gpa-input @error('due.' . $student->id) is-invalid @enderror"
@@ -87,7 +82,7 @@
                             <td>{{ $fee ? '$' . number_format($fee->amount_due - $fee->amount_paid, 2) : '—' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5">No students match these filters.</td></tr>
+                        <tr><td colspan="8">No students match these filters.</td></tr>
                     @endforelse
                     </tbody>
                 </table>

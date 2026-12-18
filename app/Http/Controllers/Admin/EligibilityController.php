@@ -36,6 +36,7 @@ class EligibilityController extends Controller
         return view('admin.eligibility.index', StudentFilters::options() + [
             'students' => $students,
             'filters' => $filters,
+            'shiftSummary' => StudentFilters::shiftSummary($students),
             'status' => $status,
             'counts' => $counts,
             'current' => $current,

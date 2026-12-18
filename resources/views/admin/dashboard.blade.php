@@ -37,7 +37,8 @@
             <thead>
                 <tr>
                     <th>Student</th>
-                    <th>Faculty / Department</th>
+                    <th>Faculty</th>
+                    <th>Department</th>
                     <th>GPA</th>
                     <th>Outstanding</th>
                     <th style="width: 160px;">Status</th>
@@ -50,16 +51,14 @@
                         <div class="cell-name">{{ $student->user->name }}</div>
                         <div class="cell-sub">{{ $student->student_code }}</div>
                     </td>
-                    <td>
-                        <div>{{ $student->department?->name ?? '—' }}</div>
-                        <div class="cell-sub">{{ $student->faculty?->name ?? '—' }}</div>
-                    </td>
+                    <td>{{ $student->faculty?->name ?? '—' }}</td>
+                    <td>{{ $student->department?->name ?? '—' }}</td>
                     <td>{{ $student->eligibility['gpa'] === null ? '—' : number_format($student->eligibility['gpa'], 2) }}</td>
                     <td>${{ number_format($student->eligibility['outstanding'], 2) }}</td>
                     <td><x-status-badge :status="$student->eligibility['status']" /></td>
                 </tr>
             @empty
-                <tr><td colspan="5">No students yet.</td></tr>
+                <tr><td colspan="6">No students yet.</td></tr>
             @endforelse
             </tbody>
         </table>

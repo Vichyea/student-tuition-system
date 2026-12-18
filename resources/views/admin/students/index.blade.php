@@ -5,6 +5,7 @@
 @section('subtitle', 'Add students, update their information, and manage their login accounts.')
 
 @section('content')
+    @include('partials.filter-error')
     @if (session('success'))
         <div class="flash flash--success">{{ session('success') }}</div>
     @endif
@@ -18,26 +19,7 @@
                 <input type="text" name="q" value="{{ $search }}" placeholder="Search name, ID, class">
             </div>
 
-            <select name="faculty" class="filter-select" onchange="this.form.submit()">
-                <option value="">All faculties</option>
-                @foreach ($faculties as $faculty)
-                    <option value="{{ $faculty->id }}" @selected($facultyId === $faculty->id)>{{ $faculty->name }}</option>
-                @endforeach
-            </select>
-
-            <select name="shift" class="filter-select" onchange="this.form.submit()">
-                <option value="">All shifts</option>
-                @foreach (config('school.shifts') as $code => $label)
-                    <option value="{{ $code }}" @selected($shift === $code)>{{ $label }}</option>
-                @endforeach
-            </select>
-
-            <select name="year" class="filter-select" onchange="this.form.submit()">
-                <option value="">All years</option>
-                @foreach (config('school.years') as $y)
-                    <option value="{{ $y }}" @selected($year === (string) $y)>Year {{ $y }}</option>
-                @endforeach
-            </select>
+            @include('partials.filter-selects')
 
             <a href="{{ route('admin.students.import') }}" class="btn-light-pill">
                 <i class="bi bi-upload"></i> Import CSV
@@ -48,32 +30,20 @@
         </form>
     </div>
 
+    @include('partials.shift-summary')
+
     <div class="records">
         <table>
             <thead>
                 <tr>
-                    <th>Student</th>
-                    <th>Faculty / Department</th>
-                    <th>Year</th>
-                    <th>Class</th>
-                    <th>Shift</th>
+                    @include('partials.student-heads')
                     <th style="width: 90px;">Action</th>
                 </tr>
             </thead>
             <tbody>
             @forelse ($students as $student)
                 <tr>
-                    <td>
-                        <div class="cell-name">{{ $student->user->name }}</div>
-                        <div class="cell-sub">{{ $student->student_code }}</div>
-                    </td>
-                    <td>
-                        <div>{{ $student->department?->name ?? '—' }}</div>
-                        <div class="cell-sub">{{ $student->faculty?->name ?? '—' }}</div>
-                    </td>
-                    <td>Year {{ $student->year }}</td>
-                    <td>{{ $student->class_name }}</td>
-                    <td>{{ $student->shift }} · {{ $student->shift_label }}</td>
+                    @include('partials.student-cells', ['student' => $student])
                     <td>
                         <a class="action-link" href="{{ route('admin.students.edit', $student) }}">
                             Edit <i class="bi bi-arrow-right"></i>

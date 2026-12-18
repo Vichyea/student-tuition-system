@@ -5,6 +5,7 @@
 @section('subtitle', 'See every student\'s result, fees, and eligibility for the next semester. Nothing is typed here: the system decides.')
 
 @section('content')
+    @include('partials.filter-error')
     <div class="rules-card">
         <h3>How eligibility is decided ({{ $current?->name ?? 'current semester' }} → {{ $next?->name ?? 'next semester' }})</h3>
         <div class="rules-row"><x-status-badge status="not_eligible" /> GPA below {{ number_format($passing, 2) }} (Fail), whatever the fee balance</div>
@@ -34,31 +35,24 @@
         </form>
     </div>
 
+    @include('partials.shift-summary')
+
     <div class="records">
         <table>
             <thead>
                 <tr>
-                    <th>Student</th>
-                    <th>Faculty / Department</th>
+                    @include('partials.student-heads')
                     <th>GPA</th>
                     <th>Result</th>
                     <th>Outstanding</th>
                     <th style="width: 150px;">Eligibility</th>
-                    <th>Next step</th>
                 </tr>
             </thead>
             <tbody>
             @forelse ($students as $student)
                 @php $e = $student->eligibility; @endphp
                 <tr>
-                    <td>
-                        <div class="cell-name">{{ $student->user->name }}</div>
-                        <div class="cell-sub">{{ $student->student_code }} · {{ $student->class_name }} · {{ $student->shift }}</div>
-                    </td>
-                    <td>
-                        <div>{{ $student->department?->name ?? '—' }}</div>
-                        <div class="cell-sub">{{ $student->faculty?->name ?? '—' }}</div>
-                    </td>
+                    @include('partials.student-cells', ['student' => $student])
                     <td>{{ $e['gpa'] === null ? '—' : number_format($e['gpa'], 2) }}</td>
                     <td>
                         @if ($e['passed'] === null)
@@ -71,10 +65,9 @@
                     </td>
                     <td>${{ number_format($e['outstanding'], 2) }}</td>
                     <td><x-status-badge :status="$e['status']" /></td>
-                    <td>{{ $e['message'] }}</td>
                 </tr>
             @empty
-                <tr><td colspan="7">No students match these filters.</td></tr>
+                <tr><td colspan="9">No students match these filters.</td></tr>
             @endforelse
             </tbody>
         </table>

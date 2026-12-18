@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Hash;
 
 class StudentImportController extends Controller
 {
-    private const COLUMNS = ['name', 'email', 'student_id', 'faculty', 'department', 'year', 'class', 'shift', 'password'];
+    private const COLUMNS = ['name', 'email', 'student_id', 'faculty', 'department', 'year', 'class', 'password'];
 
-    private const REQUIRED = ['name', 'email', 'student_id', 'faculty', 'department', 'year', 'class', 'shift'];
+    private const REQUIRED = ['name', 'email', 'student_id', 'faculty', 'department', 'year', 'class'];
 
     private const ALIASES = [
         'full_name' => 'name',
@@ -41,8 +41,8 @@ class StudentImportController extends Controller
     {
         $rows = [
             self::COLUMNS,
-            ['Sok Dara', 'dara@example.com', 'STU-25001', 'Faculty of Science', 'Computer Science', 1, 'CS-Y1-M', 'M', ''],
-            ['Chan Sopheak', 'sopheak@example.com', 'STU-25002', 'Faculty of Engineering', 'Information Technology Engineering', 1, 'ITE-Y1-A', 'A', ''],
+            ['Sok Dara', 'dara@example.com', 'STU-25001', 'Faculty of Science', 'Computer Science', 1, 'M1', ''],
+            ['Chan Sopheak', 'sopheak@example.com', 'STU-25002', 'Faculty of Engineering', 'Information Technology Engineering', 1, 'A1', ''],
         ];
 
         // The BOM at the start makes Excel open Khmer text correctly.
@@ -95,7 +95,7 @@ class StudentImportController extends Controller
             $facultyName = trim($row['faculty'] ?? '');
             $departmentName = trim($row['department'] ?? '');
             $year = trim($row['year'] ?? '');
-            $class = trim($row['class'] ?? '');
+            $class = strtoupper(trim($row['class'] ?? ''));
             $shiftRaw = mb_strtolower(trim($row['shift'] ?? ''));
             $password = trim($row['password'] ?? '');
 
@@ -137,16 +137,24 @@ class StudentImportController extends Controller
                 $problems[] = 'Year must be one of: ' . implode(', ', config('school.years')) . '.';
             }
 
-            if ($class === '' || mb_strlen($class) > 30) {
-                $problems[] = 'Class is required (up to 30 characters).';
-            }
+            // The class is a shift letter plus a number (M1, A2, N3). The shift is its first letter.
+            $shift = null;
 
-            $shift = array_key_exists(strtoupper($shiftRaw), config('school.shifts'))
-                ? strtoupper($shiftRaw)
-                : ($shiftNames[$shiftRaw] ?? null);
+            if (! preg_match('/^[MAN][0-9]{1,2}$/', $class)) {
+                $problems[] = 'Class must be M, A or N followed by a number, for example M1, A2 or N3.';
+            } else {
+                $shift = substr($class, 0, 1);
 
-            if (! $shift) {
-                $problems[] = 'Shift must be M, A, N (or Morning, Afternoon, Night).';
+                // An optional "shift" column is accepted, but it must agree with the class.
+                if ($shiftRaw !== '') {
+                    $given = array_key_exists(strtoupper($shiftRaw), config('school.shifts'))
+                        ? strtoupper($shiftRaw)
+                        : ($shiftNames[$shiftRaw] ?? null);
+
+                    if ($given !== $shift) {
+                        $problems[] = "Shift \"{$row['shift']}\" does not match class {$class}. Class {$class} is a " . config('school.shifts.' . $shift) . ' class.';
+                    }
+                }
             }
 
             if ($password !== '' && mb_strlen($password) < 8) {
@@ -220,7 +228,7 @@ class StudentImportController extends Controller
         return redirect()->route('admin.students.import')->with('imported', $credentials);
     }
 
-    // Returns [rows keyed by line number, error message or null].
+    // Returns [rows keyed by their line number in the file, error message or null].
     private function readCsv(string $path): array
     {
         $content = file_get_contents($path);
@@ -235,6 +243,11 @@ class StudentImportController extends Controller
             $content = mb_convert_encoding($content, 'UTF-8', 'Windows-1252');
         }
 
+        // Drop blank lines before the header, but remember how many, so line numbers match the real file.
+        $trimmed = ltrim($content, "\r\n\t ");
+        $skipped = substr_count(substr($content, 0, strlen($content) - strlen($trimmed)), "\n");
+        $content = $trimmed;
+
         // Excel in some regions saves CSV with ";" instead of ",".
         $firstLine = (string) strtok($content, "\r\n");
         $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
@@ -243,19 +256,7 @@ class StudentImportController extends Controller
         fwrite($stream, $content);
         rewind($stream);
 
-        // Skip any blank lines before the header row.
-        $line = 0;
-        $header = null;
-
-        while (($cells = fgetcsv($stream, 0, $delimiter, '"', '')) !== false) {
-            $line++;
-
-            if (count(array_filter($cells, fn ($cell) => trim((string) $cell) !== '')) > 0) {
-                $header = $cells;
-
-                break;
-            }
-        }
+        $header = fgetcsv($stream, 0, $delimiter, '"', '');
 
         if (! $header) {
             fclose($stream);
@@ -275,10 +276,13 @@ class StudentImportController extends Controller
         if ($missing) {
             fclose($stream);
 
-            return [[], 'Missing column(s): ' . implode(', ', $missing) . '. Download the template to see the exact column names.'];
+            return [[], 'Missing column(s): ' . implode(', ', $missing)
+                . '. The columns found in your file were: ' . (implode(', ', array_filter($header)) ?: 'none')
+                . '. Download the template to see the exact column names.'];
         }
 
         $rows = [];
+        $line = $skipped + 1;
 
         while (($cells = fgetcsv($stream, 0, $delimiter, '"', '')) !== false) {
             $line++;

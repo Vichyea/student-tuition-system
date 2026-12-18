@@ -65,24 +65,21 @@
             </div>
 
             <div class="form-field">
-                <label for="shift">Shift</label>
-                <select id="shift" name="shift" class="form-input @error('shift') is-invalid @enderror">
-                    @foreach (config('school.shifts') as $code => $label)
-                        <option value="{{ $code }}" @selected(old('shift', $student->shift ?? 'M') === $code)>{{ $code }} · {{ $label }}</option>
-                    @endforeach
-                </select>
-                @error('shift') <div class="field-error-sm">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-field">
                 <label for="class_name">Class</label>
-                <input id="class_name" name="class_name" type="text" placeholder="CS-Y3-M"
+                <input id="class_name" name="class_name" type="text" list="class-list" placeholder="M1"
+                       maxlength="3" autocomplete="off"
                        class="form-input @error('class_name') is-invalid @enderror"
                        value="{{ old('class_name', $student->class_name) }}" required>
+                <datalist id="class-list">
+                    @foreach ($classes as $class)
+                        <option value="{{ $class }}">
+                    @endforeach
+                </datalist>
+                <div class="field-hint" id="shiftHint"></div>
                 @error('class_name') <div class="field-error-sm">{{ $message }}</div> @enderror
             </div>
 
-            <div class="form-field">
+            <div class="form-field form-span-2">
                 <label for="email">Email (used to log in)</label>
                 <input id="email" name="email" type="email" class="form-input @error('email') is-invalid @enderror"
                        value="{{ old('email', $student->user?->email) }}" required>
@@ -141,6 +138,22 @@
             fillDepartments();
         });
         fillDepartments();
+
+        // Class -> Shift: the first letter of the class is the shift.
+        var shifts = @json(config('school.shifts'));
+        var classInput = document.getElementById('class_name');
+        var shiftHint = document.getElementById('shiftHint');
+
+        function updateShift() {
+            var value = classInput.value.trim().toUpperCase();
+            var label = shifts[value.charAt(0)];
+            shiftHint.textContent = label
+                ? 'Shift: ' + label + ' (' + value.charAt(0) + ')'
+                : 'M, A or N plus a number. M1 = Morning, A2 = Afternoon, N3 = Night.';
+        }
+
+        classInput.addEventListener('input', updateShift);
+        updateShift();
 
         // Password generator
         var button = document.getElementById('generatePassword');

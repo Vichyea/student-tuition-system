@@ -118,8 +118,7 @@
                     <tr><td><code>faculty</code></td><td>Yes</td><td>Faculty of Science</td><td>Exact name, see the list below</td></tr>
                     <tr><td><code>department</code></td><td>Yes</td><td>Computer Science</td><td>Must belong to that faculty</td></tr>
                     <tr><td><code>year</code></td><td>Yes</td><td>1</td><td>{{ implode(', ', config('school.years')) }}</td></tr>
-                    <tr><td><code>class</code></td><td>Yes</td><td>CS-Y1-M</td><td>Class or group name</td></tr>
-                    <tr><td><code>shift</code></td><td>Yes</td><td>M</td><td>M, A, N (or Morning, Afternoon, Night)</td></tr>
+                    <tr><td><code>class</code></td><td>Yes</td><td>M1</td><td>M, A or N plus a number. The letter is the shift: M1, M2 Morning; A1 Afternoon; N1 Night</td></tr>
                     <tr><td><code>password</code></td><td>No</td><td></td><td>Leave empty to generate a temporary password</td></tr>
                 </tbody>
             </table>

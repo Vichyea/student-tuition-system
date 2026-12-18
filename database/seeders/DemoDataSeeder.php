@@ -26,16 +26,16 @@ class DemoDataSeeder extends Seeder
             );
         }
 
-        // name, email, student ID, faculty, department, year, class, shift, GPA, amount paid
+        // name, email, student ID, faculty, department, year, class, GPA, amount paid
         $students = [
-            ['Sok Dara', 'dara@school.test', 'STU-24001', 'Faculty of Science', 'Computer Science', 3, 'CS-Y3-M', 'M', 3.72, 500],
-            ['Chan Sopheak', 'sopheak@school.test', 'STU-24002', 'Faculty of Engineering', 'Information Technology Engineering', 2, 'ITE-Y2-A', 'A', 3.10, 200],
-            ['Vann Srey', 'srey@school.test', 'STU-24003', 'Faculty of Social Science and Humanities', 'International Business Management', 1, 'IBM-Y1-N', 'N', 1.40, 500],
-            ['Kim Pich', 'pich@school.test', 'STU-24004', 'Faculty of Development Studies', 'Economic Development', 4, 'ECD-Y4-M', 'M', 2.85, 0],
-            ['Heng Rithy', 'rithy@school.test', 'STU-24005', 'Institute of Foreign Languages', 'English', 2, 'ENG-Y2-A', 'A', null, 0],
+            ['Sok Dara', 'dara@school.test', 'STU-24001', 'Faculty of Science', 'Computer Science', 3, 'M1', 3.72, 500],
+            ['Chan Sopheak', 'sopheak@school.test', 'STU-24002', 'Faculty of Engineering', 'Information Technology Engineering', 2, 'A1', 3.10, 200],
+            ['Vann Srey', 'srey@school.test', 'STU-24003', 'Faculty of Social Science and Humanities', 'International Business Management', 1, 'N1', 1.40, 500],
+            ['Kim Pich', 'pich@school.test', 'STU-24004', 'Faculty of Development Studies', 'Economic Development', 4, 'M2', 2.85, 0],
+            ['Heng Rithy', 'rithy@school.test', 'STU-24005', 'Institute of Foreign Languages', 'English', 2, 'A2', null, 0],
         ];
 
-        foreach ($students as [$name, $email, $code, $facultyName, $departmentName, $year, $class, $shift, $gpa, $paid]) {
+        foreach ($students as [$name, $email, $code, $facultyName, $departmentName, $year, $class, $gpa, $paid]) {
             $user = User::firstOrNew(['email' => $email]);
             $user->name = $name;
             $user->password = Hash::make('student12345');
@@ -53,7 +53,7 @@ class DemoDataSeeder extends Seeder
                     'department_id' => $department->id,
                     'year' => $year,
                     'class_name' => $class,
-                    'shift' => $shift,
+                    'shift' => Student::shiftFromClass($class),
                 ]
             );
 

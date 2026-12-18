@@ -35,6 +35,14 @@ class Student extends Model
         return $this->hasMany(TuitionFee::class);
     }
 
+    // "M1" -> "M", "a2" -> "A". Returns null if the first letter is not a valid shift.
+    public static function shiftFromClass(?string $class): ?string
+    {
+        $letter = strtoupper(substr(trim((string) $class), 0, 1));
+
+        return array_key_exists($letter, config('school.shifts')) ? $letter : null;
+    }
+
     public function getShiftLabelAttribute(): string
     {
         return config('school.shifts.' . $this->shift, (string) $this->shift);

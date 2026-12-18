@@ -5,6 +5,7 @@
 @section('subtitle', 'Enter the semester GPA for each student. Pass or Fail is decided automatically.')
 
 @section('content')
+    @include('partials.filter-error')
     @if (session('success'))
         <div class="flash flash--success">{{ session('success') }}</div>
     @endif
@@ -27,6 +28,8 @@
         </div>
         <div class="rule-note">Pass mark: GPA {{ number_format($passing, 2) }} or higher. GPA scale: 0.00 to {{ number_format($maxGpa, 2) }}. Leave a box empty if the result is not ready.</div>
 
+        @include('partials.shift-summary')
+
         <form method="POST" action="{{ route('admin.results.store') }}">
             @csrf
             @include('partials.filter-hidden')
@@ -35,9 +38,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Student</th>
-                            <th>Faculty / Department</th>
-                            <th>Class · Shift</th>
+                            @include('partials.student-heads')
                             <th style="width: 140px;">GPA</th>
                             <th style="width: 130px;">Result</th>
                         </tr>
@@ -53,15 +54,7 @@
                             $label = ! $hasValue ? 'No result' : ($isPass ? 'Pass' : 'Fail');
                         @endphp
                         <tr>
-                            <td>
-                                <div class="cell-name">{{ $student->user->name }}</div>
-                                <div class="cell-sub">{{ $student->student_code }}</div>
-                            </td>
-                            <td>
-                                <div>{{ $student->department?->name ?? '—' }}</div>
-                                <div class="cell-sub">{{ $student->faculty?->name ?? '—' }}</div>
-                            </td>
-                            <td>{{ $student->class_name }} · {{ $student->shift }}</td>
+                            @include('partials.student-cells', ['student' => $student])
                             <td>
                                 <input type="number" step="0.01" min="0" max="{{ $maxGpa }}"
                                        name="gpa[{{ $student->id }}]" value="{{ $value }}"
@@ -71,7 +64,7 @@
                             <td><span class="status-badge status-badge--{{ $tone }}" data-badge="{{ $student->id }}">{{ $label }}</span></td>
                         </tr>
                     @empty
-                        <tr><td colspan="5">No students match these filters.</td></tr>
+                        <tr><td colspan="7">No students match these filters.</td></tr>
                     @endforelse
                     </tbody>
                 </table>

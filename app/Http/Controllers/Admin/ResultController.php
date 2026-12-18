@@ -29,6 +29,7 @@ class ResultController extends Controller
             'students' => $students,
             'results' => $results,
             'filters' => $filters,
+            'shiftSummary' => StudentFilters::shiftSummary($students),
             'passing' => (float) config('school.passing_gpa'),
             'maxGpa' => (float) config('school.max_gpa'),
         ]);

@@ -29,7 +29,7 @@ class FeeController extends Controller
                 ->keyBy('student_id')
             : collect();
 
-        return view('admin.fees.index', StudentFilters::options() + compact('semesters', 'semester', 'students', 'fees', 'filters'));
+        return view('admin.fees.index', StudentFilters::options() + compact('semesters', 'semester', 'students', 'fees', 'filters') + ['shiftSummary' => StudentFilters::shiftSummary($students)]);
     }
 
     // Set the same fee for every student that matches the current filters.

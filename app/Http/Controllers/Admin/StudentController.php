@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Faculty;
 use App\Models\Student;
 use App\Models\User;
+use App\Support\StudentFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -16,24 +17,9 @@ class StudentController extends Controller
     public function index(Request $request)
     {
         $search = trim((string) $request->query('q', ''));
-        $shift = (string) $request->query('shift', '');
-        $year = (string) $request->query('year', '');
-        $facultyId = (int) $request->query('faculty', 0);
+        $filters = StudentFilters::from($request);
 
-        if (! array_key_exists($shift, config('school.shifts'))) {
-            $shift = '';
-        }
-        if (! in_array((int) $year, config('school.years'), true)) {
-            $year = '';
-        }
-
-        $faculties = Faculty::orderBy('id')->get();
-
-        if (! $faculties->contains('id', $facultyId)) {
-            $facultyId = 0;
-        }
-
-        $students = Student::with(['user', 'faculty', 'department'])
+        $students = StudentFilters::query($filters)
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('student_code', 'like', "%{$search}%")
@@ -46,13 +32,14 @@ class StudentController extends Controller
                         });
                 });
             })
-            ->when($facultyId > 0, fn ($query) => $query->where('faculty_id', $facultyId))
-            ->when($shift !== '', fn ($query) => $query->where('shift', $shift))
-            ->when($year !== '', fn ($query) => $query->where('year', (int) $year))
-            ->orderBy('student_code')
             ->get();
 
-        return view('admin.students.index', compact('students', 'faculties', 'search', 'shift', 'year', 'facultyId'));
+        return view('admin.students.index', StudentFilters::options() + [
+            'students' => $students,
+            'search' => $search,
+            'filters' => $filters,
+            'shiftSummary' => StudentFilters::shiftSummary($students),
+        ]);
     }
 
     public function create()
@@ -62,7 +49,7 @@ class StudentController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate($this->rules($request));
+        $data = $this->validated($request);
 
         // One transaction: the login account and the student record are saved together or not at all.
         DB::transaction(function () use ($data) {
@@ -80,7 +67,7 @@ class StudentController extends Controller
                 'department_id' => $data['department_id'],
                 'year' => (int) $data['year'],
                 'class_name' => $data['class_name'],
-                'shift' => $data['shift'],
+                'shift' => Student::shiftFromClass($data['class_name']),
             ]);
         });
 
@@ -98,7 +85,7 @@ class StudentController extends Controller
     {
         $student->load('user');
 
-        $data = $request->validate($this->rules($request, $student));
+        $data = $this->validated($request, $student);
 
         DB::transaction(function () use ($data, $student) {
             $user = $student->user;
@@ -117,16 +104,19 @@ class StudentController extends Controller
                 'department_id' => $data['department_id'],
                 'year' => (int) $data['year'],
                 'class_name' => $data['class_name'],
-                'shift' => $data['shift'],
+                'shift' => Student::shiftFromClass($data['class_name']),
             ]);
         });
 
         return redirect()->route('admin.students.index')->with('success', 'Student updated.');
     }
 
-    private function rules(Request $request, ?Student $student = null): array
+    private function validated(Request $request, ?Student $student = null): array
     {
-        return [
+        // "m1" and " M1 " are accepted and saved as "M1".
+        $request->merge(['class_name' => strtoupper(trim((string) $request->input('class_name', '')))]);
+
+        return $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($student?->user_id)],
             'student_code' => ['required', 'string', 'max:20', Rule::unique('students', 'student_code')->ignore($student?->id)],
@@ -134,12 +124,13 @@ class StudentController extends Controller
             // The department must belong to the selected faculty.
             'department_id' => ['required', Rule::exists('departments', 'id')->where('faculty_id', $request->input('faculty_id'))],
             'year' => ['required', Rule::in(config('school.years'))],
-            'class_name' => ['required', 'string', 'max:30'],
-            'shift' => ['required', Rule::in(array_keys(config('school.shifts')))],
+            'class_name' => ['required', 'regex:/^[MAN][0-9]{1,2}$/'],
             'password' => $student
                 ? ['nullable', 'string', 'min:8', 'max:100']
                 : ['required', 'string', 'min:8', 'max:100'],
-        ];
+        ], [
+            'class_name.regex' => 'Class must be M, A or N followed by a number, for example M1, A2 or N3.',
+        ]);
     }
 
     private function formData(Student $student): array
@@ -147,6 +138,7 @@ class StudentController extends Controller
         return [
             'student' => $student,
             'faculties' => Faculty::with(['departments' => fn ($query) => $query->orderBy('name')])->orderBy('id')->get(),
+            'classes' => StudentFilters::options()['classes'],
         ];
     }
 }
